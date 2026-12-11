@@ -45,7 +45,8 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: packages
-          path: artifacts/
+          path: artifacts
+          retention-days: 2
           if-no-files-found: error
 
   # Publishes the packages built above to nuget.org on v* tags, with a short-lived key from
