@@ -1,3 +1,4 @@
 {
-    "dotnet.defaultSolution": "netcore-extensions.slnx"
+    "dotnet.defaultSolution": "netcore-extensions.slnx",
+    "makefile.configureOnOpen": false
 }
