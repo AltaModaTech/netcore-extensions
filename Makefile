@@ -12,13 +12,18 @@ build:
 
 
 cover: build
-	dotnet test /p:CollectCoverage=true /p:CoverletOutputFormat=\"opencover\" ./Test.AMT.Extensions.Linq
-	dotnet test /p:CollectCoverage=true /p:CoverletOutputFormat=\"opencover\" ./Test.AMT.Extensions.Logging
-	dotnet test /p:CollectCoverage=true /p:CoverletOutputFormat=\"opencover\" ./Test.AMT.Extensions.System
+	dotnet test --project ./Test.AMT.Extensions.Linq --no-build \
+		--coverlet --coverlet-output-format opencover 
+	dotnet test --project ./Test.AMT.Extensions.Logging --no-build \
+		--coverlet --coverlet-output-format opencover 
+	dotnet test --project ./Test.AMT.Extensions.System --no-build \
+		--coverlet --coverlet-output-format opencover 
 
+## Add this line for per-module dir layout, e.g., 'net10.0_arm64' and update cover-report accordingly
+#		--results-directory Coverage/Raw --results-directory-layout per-module
 
 cover-report:
-	dotnet reportgenerator  "-reports:**/coverage.net10.0.opencover.xml" "-targetdir:Coverage"
+	dotnet reportgenerator  "-reports:**/coverage.opencover*.xml" "-targetdir:Coverage"
 
 
 clean:
@@ -30,6 +35,8 @@ clean-all: clean
 	find . -iname "*.nupkg" -exec rm {} \;
 	@echo "### Remove code coverage report"
 	rm -fr ./Coverage
+	@echo "### Remove test results, including codecov outputs"
+	rm -fr ./TestResults
 	@echo "### Remove bin and obj dirs"
 	find . -type d -name "bin" -prune -exec rm -r {} \;
 	find . -type d -name "obj" -prune -exec rm -r {} \;
