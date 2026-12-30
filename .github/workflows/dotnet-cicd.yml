@@ -88,6 +88,5 @@ jobs:
 
       - name: Push
         run: >
-          dotnet package stage push "artifacts/*.nupkg"
+          dotnet package stage push ./artifacts/*.nupkg
           --source https://api.nuget.org/v3/index.json
-          --skip-duplicate
