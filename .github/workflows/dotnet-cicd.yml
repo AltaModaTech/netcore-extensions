@@ -89,6 +89,10 @@ jobs:
       - name: Push
         run: |
           for package in artifacts/*.nupkg; do
-            echo "staging $package on NuGet" ;
-            dotnet package stage push "$package"  --source https://api.nuget.org/v3/index.json ;
+
+          echo "staging $package on NuGet" ;
+            dotnet package stage push "$package"  \
+              --source https://api.nuget.org/v3/index.json \
+              --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" ;;
+
           done
