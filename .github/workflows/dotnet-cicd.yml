@@ -87,6 +87,7 @@ jobs:
           dotnet-version: 11.0.x    # staging fn'lty requires v11
 
       - name: Push
-        run: >
-          dotnet package stage push ./artifacts/*.nupkg
-          --source https://api.nuget.org/v3/index.json
+        run: |
+          for package in artifacts/*.nupkg; do
+            dotnet package stage push "artifacts/$package"  --source https://api.nuget.org/v3/index.json
+          done
