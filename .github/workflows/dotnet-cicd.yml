@@ -44,8 +44,8 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@v7
         with:
-          name: nuget-packages
-          path: artifacts/*.nupkg
+          name: packages
+          path: artifacts
           retention-days: 2
           if-no-files-found: error
 
@@ -63,13 +63,12 @@ jobs:
       - name: Download packages
         uses: actions/download-artifact@v8
         with:
-          name: nuget-packages
+          name: packages
           path: artifacts
 
-      - name: Verify the package versions match the tag
+      - name: Check package versions match the tag
         run: |
           version="${GITHUB_REF_NAME#v}"
-          echo "version: $version"
           for package in artifacts/*.nupkg; do
             case "$package" in
               *".$version.nupkg") ;;
@@ -77,22 +76,19 @@ jobs:
             esac
           done
 
-      - name: NuGet login (OIDC → temp API key)
-        uses: NuGet/login@v1
+      - name: Log in to nuget.org
         id: login
+        uses: NuGet/login@v1
         with:
-          user: ${{ secrets.NUGET_USER }}  # the nuget.org profile name that owns the Trusted Publishing policy
+          user: ${{ vars.NUGET_USER }} # the nuget.org profile name that owns the Trusted Publishing policy
 
-      # Use .NET 11 to get nuget staging support
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 11.0.x
+          dotnet-version: 10.0.x
 
-      - name: Push NuGet packages
-        run: |
-          for package in artifacts/*.nupkg; do
-            dotnet package stage push "$package" \
-              --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
-              --group netcore-extensions \
-              --source https://api.nuget.org/v3/index.json
-          done
+      - name: Push
+        run: >
+          dotnet nuget push "artifacts/*.nupkg"
+          --api-key "${{ steps.login.outputs.NUGET_API_KEY }}"
+          --source https://api.nuget.org/v3/index.json
+          --skip-duplicate
